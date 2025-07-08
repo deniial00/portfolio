@@ -1,0 +1,25 @@
+@import "tailwindcss";
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  
+  body {
+    @apply bg-gray-50 text-gray-900 transition-colors duration-300;
+  }
+}
+
+@layer components {
+  .map-container {
+    @apply relative w-full h-screen overflow-hidden;
+  }
+  
+  .content-panel {
+    @apply absolute top-0 right-0 w-96 h-full bg-white shadow-2xl transform transition-transform duration-500 overflow-y-auto;
+  }
+  
+  .content-panel.closed {
+    @apply translate-x-full;
+  }
+}
