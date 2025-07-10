@@ -159,61 +159,6 @@ portfolio/
 └── vue.config.js       # Vue CLI configuration
 ```
 
-## 🎨 Customization
-
-### Adding New Landmarks
-Edit the `landmarks` array in `src/components/MapNavigation.vue`:
-
-```javascript
-{
-  id: 'new-section',
-  label: 'New Section',
-  icon: YourIcon,
-  position: { x: 50, y: 50 },
-  route: '/new-section',
-  coordinates: [13.4050, 52.5200]
-}
-```
-
-### Changing Map Styles
-Update the MapTiler style URLs in `getMapStyle()` function:
-
-```javascript
-const getMapStyle = (darkMode = false) => {
-  if (darkMode) {
-    return 'https://api.maptiler.com/maps/YOUR_DARK_STYLE/style.json?key=YOUR_API_KEY'
-  } else {
-    return 'https://api.maptiler.com/maps/YOUR_LIGHT_STYLE/style.json?key=YOUR_API_KEY'
-  }
-}
-```
-
-### Theme Toggle Styling
-Modify the CSS classes in the `<style>` section of `MapNavigation.vue`:
-
-```css
-.theme-toggle-btn {
-  /* Your custom button styles */
-}
-
-.sun-icon {
-  /* Your custom sun icon styles */
-}
-
-.moon-icon {
-  /* Your custom moon icon styles */
-}
-```
-
-## 🌐 Environment Variables
-
-Create a `.env` file for environment-specific configuration:
-
-```env
-VUE_APP_MAPTILER_API_KEY=your_maptiler_api_key
-VUE_APP_MAPBOX_ACCESS_TOKEN=your_mapbox_token
-```
-
 ## 📊 Performance
 
 - **Lighthouse Score**: 90+ across all categories
@@ -235,18 +180,6 @@ Enable debug logging by setting:
 ```javascript
 Vue.config.devtools = true
 ```
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
 ## 🙏 Acknowledgments
 
