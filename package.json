@@ -1,10 +1,11 @@
 {
-  "name": "portfolio",
+  "name": "portfolio-dhofbauer",
   "version": "0.1.0",
   "private": true,
   "scripts": {
     "serve": "vue-cli-service serve",
     "build": "vue-cli-service build",
+    "docker-build": "docker compose build portfolio && docker compose up -d",
     "lint": "vue-cli-service lint"
   },
   "dependencies": {

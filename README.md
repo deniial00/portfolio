@@ -126,14 +126,14 @@ The project uses MapTiler for map styling with custom API keys. The map features
 
 - **Light Mode**: Clean, minimal styling for daytime viewing
 - **Dark Mode**: Dark theme perfect for night browsing
-- **Berlin Focus**: Centered on Berlin with custom bounds
+- **Vienna Focus**: Centered on Vienna with custom bounds
 - **Zoom Controls**: Restricted zoom levels for optimal viewing
 - **Custom Landmarks**: Six interactive portfolio sections
 
 ### Map Bounds
-- **Center**: Berlin, Germany (52.5200°N, 13.4050°E)
+- **Center**: Vienna, Austria
 - **Zoom Range**: 11-15 levels
-- **Bounds**: Restricted to Berlin metropolitan area
+- **Bounds**: Restricted to Vienna metropolitan area
 
 ## 🎯 Project Structure
 
@@ -144,7 +144,6 @@ portfolio/
 │   ├── assets/         # Images, styles, and resources
 │   ├── components/     # Vue components
 │   │   ├── MapNavigation.vue    # Main map component
-│   │   └── HelloWorld.vue       # Sample component
 │   ├── views/          # Page components
 │   │   ├── Home.vue
 │   │   ├── Experience.vue
