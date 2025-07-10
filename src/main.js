@@ -3,6 +3,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import App from './App.vue'
 import './assets/tailwind.css'
 import 'maplibre-gl/dist/maplibre-gl.css'
+import MapNavigation from './views/MapNavigation.vue'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -10,37 +11,44 @@ const router = createRouter({
     {
       path: '/',
       name: 'Home',
-      component: () => import('./views/Home.vue')
+      component: MapNavigation,
+      props: { panel: null }
     },
     {
       path: '/about',
       name: 'About',
-      component: () => import('./views/About.vue')
+      component: MapNavigation,
+      props: { panel: 'about' }
     },
     {
       path: '/experience',
       name: 'Experience',
-      component: () => import('./views/Experience.vue')
+      component: MapNavigation,
+      props: { panel: 'experience' }
     },
     {
       path: '/education',
       name: 'Education',
-      component: () => import('./views/Education.vue')
+      component: MapNavigation,
+      props: { panel: 'education' }
     },
     {
       path: '/skills',
       name: 'Skills',
-      component: () => import('./views/Skills.vue')
+      component: MapNavigation,
+      props: { panel: 'skills' }
     },
     {
       path: '/projects',
       name: 'Projects',
-      component: () => import('./views/Projects.vue')
+      component: MapNavigation,
+      props: { panel: 'projects' }
     },
     {
       path: '/contact',
       name: 'Contact',
-      component: () => import('./views/Contact.vue')
+      component: MapNavigation,
+      props: { panel: 'contact' }
     }
   ]
 })
