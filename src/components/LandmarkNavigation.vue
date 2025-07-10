@@ -35,28 +35,15 @@ const isDarkTheme = inject('isDarkTheme');
   z-index: 100;
   border-radius: 0.5rem;
   transition: background-color 0.3s;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  height: 100%;
 }
 
 .landmark-navigation ul {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.landmark-item {
-  flex: 1;
-  display: flex;
-}
-
 .landmark-item button {
-  flex: 1;
 
   &:hover {
     color: var(--color-gray-900);

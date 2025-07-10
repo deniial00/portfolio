@@ -15,40 +15,10 @@ const router = createRouter({
       props: { panel: null }
     },
     {
-      path: '/about',
-      name: 'About',
-      component: MapNavigation,
-      props: { panel: 'about' }
-    },
-    {
-      path: '/experience',
+      path: '/:panel/:id?',
       name: 'Experience',
       component: MapNavigation,
-      props: { panel: 'experience' }
-    },
-    {
-      path: '/education',
-      name: 'Education',
-      component: MapNavigation,
-      props: { panel: 'education' }
-    },
-    {
-      path: '/skills',
-      name: 'Skills',
-      component: MapNavigation,
-      props: { panel: 'skills' }
-    },
-    {
-      path: '/projects',
-      name: 'Projects',
-      component: MapNavigation,
-      props: { panel: 'projects' }
-    },
-    {
-      path: '/contact',
-      name: 'Contact',
-      component: MapNavigation,
-      props: { panel: 'contact' }
+      props: true
     }
   ]
 })

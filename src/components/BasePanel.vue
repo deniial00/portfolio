@@ -1,7 +1,7 @@
 <template>
   <transition name="fade">
     <div v-if="visible" :class="panelClass" :style="panelStyle" @touchstart="onTouchStart" @touchmove="onTouchMove" @touchend="onTouchEnd">
-      <div class="panel-content p-8">
+      <div class="panel-content p-8 ">
         <transition name="slide-fade" mode="out-in">
           <slot />
         </transition>
@@ -15,6 +15,7 @@ import { ref, computed, inject } from 'vue';
 
 const isDarkTheme = inject('isDarkTheme');
 const isMobile = inject('isMobile')
+const currentPanel = inject('currentPanel')
 
 const visible = ref(true);
 const maximized = ref(false);
@@ -25,14 +26,16 @@ const dragOffset = ref(0);
 
 const panelClass = computed(() => {
   return [
-    'fixed z-40 shadow-2xl',
+    'fixed z-40 shadow-2xl opacity-95',
     dragging ? '' : 'transition-all duration-300',
-    isDarkTheme?.value ? 'bg-gray-900 text-white' : 'bg-white text-gray-900',
+    !isDarkTheme?.value ? 'bg-white text-gray-900' : 'bg-gray-900 text-white',
     isMobile.value
       ? maximized.value
         ? 'left-0 right-0 bottom-0 top-12 rounded-t-2xl' // maximized mobile
         : 'panel-minimized left-0 right-0 bottom-0 h-16 rounded-t-2xl'   // minimized mobile
-      : 'top-8 right-8 bottom-8 w-full max-w-md rounded-2xl flex flex-col'
+      : currentPanel.value === null
+        ? 'top-8 right-8 bottom-8 w-full max-w-md rounded-2xl max-h-min' // maximized desktop
+        : 'top-8 right-8 bottom-8 w-full max-w-md rounded-2xl overflow-y-scroll'
   ];
 });
 
@@ -91,11 +94,11 @@ const onTouchEnd = () => {
 }
 
 .panel-content {
-  height: 100%;
   overflow: auto;
   scrollbar-width: none; /* Firefox */
   -ms-overflow-style: none; /* IE and Edge */
 }
+
 .panel-content::-webkit-scrollbar {
   display: none; /* Chrome, Safari, Opera */
 }
