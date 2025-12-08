@@ -1,3 +1,72 @@
+<script lang="ts" setup>
+  import { SunIcon, MoonIcon } from 'lucide-vue-next';
+  import { ref, provide, nextTick, onMounted, type Ref } from 'vue'
+  
+  const isDarkTheme: Ref<boolean> = ref(false)
+  const isTransitioning: Ref<boolean> = ref(false)
+  const circleRadius: Ref<number> = ref(0)
+  const circleX: Ref<number> = ref(0)
+  const circleY: Ref<number> = ref(0)
+  const themeButton: Ref<HTMLButtonElement | null> = ref(null)
+  const isMobile: Ref<boolean> = ref(false)
+
+  const initializeTheme = (): void => {
+    if (typeof window !== 'undefined') {
+      const systemPrefersDark: boolean = window.matchMedia('(prefers-color-scheme: dark)').matches
+      isDarkTheme.value = systemPrefersDark
+    }
+  }
+  
+  const toggleTheme = (): void => {
+    isDarkTheme.value = !isDarkTheme.value
+  }
+  
+  const handleThemeToggle = async (): Promise<void> => {
+    if (isTransitioning.value) return
+    
+    // Get button position for circle animation
+    const buttonRect: DOMRect = themeButton.value!.getBoundingClientRect()
+    circleX.value = buttonRect.left + buttonRect.width / 2
+    circleY.value = buttonRect.top + buttonRect.height / 2
+    
+    // Calculate max radius to cover entire screen
+    const maxRadius: number = Math.sqrt(
+      Math.pow(Math.max(circleX.value, window.innerWidth - circleX.value), 2) +
+      Math.pow(Math.max(circleY.value, window.innerHeight - circleY.value), 2)
+    )
+    
+    // Start animation
+    isTransitioning.value = true
+    circleRadius.value = 0
+    
+    // Wait for next frame, then start expanding
+    await nextTick()
+    requestAnimationFrame(() => {
+      circleRadius.value = maxRadius
+    })
+    
+    // Toggle theme after a short delay
+    setTimeout(() => {
+      toggleTheme()
+    }, 350)
+    
+    // End animation
+    setTimeout(() => {
+      isTransitioning.value = false
+      circleRadius.value = 0
+    }, 700)
+  }
+  
+  provide('isDarkTheme', isDarkTheme)
+  provide('toggleTheme', toggleTheme)
+  provide('isMobile', isMobile)
+  initializeTheme()
+  
+  onMounted(() => {
+    isMobile.value = window.innerWidth < 768
+  })
+</script>
+
 <template>
   <div :class="{ 'dark': isDarkTheme }">
     <!-- Theme transition overlay -->
@@ -24,103 +93,13 @@
         ]"
         aria-label="Toggle dark mode"
       >
-        <svg v-if="!isDarkTheme" class="w-6 h-6 text-gray-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <circle cx="12" cy="12" r="5" stroke="currentColor" stroke-width="2" fill="none"/>
-          <path d="M12 4.75V3m0 18v-1.75m7.07-10.32l1.23-1.23m-14.14 0l1.23 1.23m12.02 12.02l-1.23-1.23m-10.32 0l-1.23 1.23M21 12h-1.75M3 12h1.75m12.02-7.07l-1.23 1.23m-10.32 0l-1.23-1.23" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <svg v-else class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24">
-          <path d="M21 12.79A9 9 0 1111.21 3a7 7 0 109.79 9.79z"/>
-        </svg>
+        <SunIcon v-if="!isDarkTheme" class="w-6 h-6" color="gray"  :size="128"/>  
+        <MoonIcon v-else class="w-6 h-6" color="white" :size="128"/>
       </button>
     </div>
     <router-view />
   </div>
 </template>
-
-<script>
-import { ref, provide, nextTick, onMounted } from 'vue'
-
-export default {
-  name: 'App',
-  setup() {
-    const isDarkTheme = ref(false)
-    const isTransitioning = ref(false)
-    const circleRadius = ref(0)
-    const circleX = ref(0)
-    const circleY = ref(0)
-    const themeButton = ref(null)
-    const isMobile = ref(false);
-
-    
-    const initializeTheme = () => {
-      if (typeof window !== 'undefined') {
-        const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
-        isDarkTheme.value = systemPrefersDark
-      }
-    }
-    
-    const toggleTheme = () => {
-      isDarkTheme.value = !isDarkTheme.value
-    }
-    
-    const handleThemeToggle = async () => {
-      if (isTransitioning.value) return
-      
-      // Get button position for circle animation
-      const buttonRect = themeButton.value.getBoundingClientRect()
-      circleX.value = buttonRect.left + buttonRect.width / 2
-      circleY.value = buttonRect.top + buttonRect.height / 2
-      
-      // Calculate max radius to cover entire screen
-      const maxRadius = Math.sqrt(
-        Math.pow(Math.max(circleX.value, window.innerWidth - circleX.value), 2) +
-        Math.pow(Math.max(circleY.value, window.innerHeight - circleY.value), 2)
-      )
-      
-      // Start animation
-      isTransitioning.value = true
-      circleRadius.value = 0
-      
-      // Wait for next frame, then start expanding
-      await nextTick()
-      requestAnimationFrame(() => {
-        circleRadius.value = maxRadius
-      })
-      
-      // Toggle theme after a short delay
-      setTimeout(() => {
-        toggleTheme()
-      }, 350)
-      
-      // End animation
-      setTimeout(() => {
-        isTransitioning.value = false
-        circleRadius.value = 0
-      }, 700)
-    }
-    
-    provide('isDarkTheme', isDarkTheme)
-    provide('toggleTheme', toggleTheme)
-    provide('isMobile', isMobile)
-    initializeTheme()
-    
-    onMounted(() => {
-      isMobile.value = window.innerWidth < 768;
-    });
-
-    return { 
-      isDarkTheme, 
-      toggleTheme, 
-      handleThemeToggle,
-      isTransitioning,
-      circleRadius,
-      circleX,
-      circleY,
-      themeButton
-    }
-  }
-}
-</script>
 
 <style>
 #app {
@@ -128,7 +107,6 @@ export default {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   height: 100vh;
-  overflow: hidden;
 }
 
 html, body {

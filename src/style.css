@@ -12,7 +12,7 @@
 
 @layer components {
   .map-container {
-    @apply relative w-full h-screen overflow-hidden;
+    @apply relative w-full h-screen;
   }
   
   .content-panel {
