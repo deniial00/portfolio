@@ -1,7 +1,7 @@
 import { createApp } from 'vue'
 import { createRouter, createWebHistory } from 'vue-router'
 import App from './App.vue'
-import './assets/tailwind.css'
+import './style.css'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import MapNavigation from './views/MapNavigation.vue'
 
