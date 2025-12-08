@@ -3,9 +3,9 @@
   <div class="map-container">
     <div ref="mapContainer" class="w-full h-full"></div>
 
-    <!-- Add this just inside your .map-container div, after the theme toggle -->
+    <!-- GitHub Link -->
     <a href="https://github.com/deniial00" target="_blank" rel="noopener" :class="[
-      'absolute  z-10 rounded-full shadow-lg p-2 transition',
+      'absolute z-10 rounded-full shadow-lg p-2 transition',
       isMobile ? 'top-4 right-4' : 'bottom-4 left-4',
       isDarkTheme ? 'bg-gray-900 border border-gray-700 hover:bg-gray-800' : 'bg-white border border-gray-200 hover:bg-gray-100'
     ]" aria-label="View on GitHub">
@@ -16,12 +16,30 @@
       </svg>
     </a>
 
+    <!-- Navigation Tabs -->
+    <NavigationTabs
+      :active-tab="activeTab"
+      @tab-selected="onTabSelected"
+    />
 
-    <!-- Content Panel using BasePanel -->
-    <BasePanel>
-      <component v-if="selectedLandmark" :is="currentPanel" :goBack="closeLandmark" />
-      <LandmarkNavigation v-else :landmarks="landmarks" :navigateTo="selectLandmark" />
-    </BasePanel>
+    <!-- Mobile Bottom Sheet -->
+    <CustomBottomSheet
+      v-if="isMobile"
+      v-model="showPanel"
+      :initial-height="350"
+      :max-height="650"
+      @close="closeLandmark"
+    >
+      <component v-if="currentPanel" :is="currentPanel" :goBack="closeLandmark" />
+    </CustomBottomSheet>
+
+    <!-- Desktop Panel -->
+    <DesktopPanel
+      v-if="!isMobile"
+      :visible="showPanel"
+    >
+      <component v-if="currentPanel" :is="currentPanel" :goBack="closeLandmark" />
+    </DesktopPanel>
   </div>
 </template>
 
@@ -29,8 +47,9 @@
 import { ref, onUnmounted, inject, provide, watch, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import maplibregl from 'maplibre-gl'
-import BasePanel from '../components/BasePanel.vue'
-import LandmarkNavigation from '../components/LandmarkNavigation.vue'
+import NavigationTabs from '../components/NavigationTabs.vue'
+import CustomBottomSheet from '../components/CustomBottomSheet.vue'
+import DesktopPanel from '../components/DesktopPanel.vue'
 import AboutPanel from '../components/panels/AboutPanel.vue'
 import ExperiencePanel from '../components/panels/ExperiencePanel.vue'
 import EducationPanel from '../components/panels/EducationPanel.vue'
@@ -40,8 +59,9 @@ import ContactPanel from '../components/panels/ContactPanel.vue'
 export default {
   name: 'MapNavigation',
   components: {
-    BasePanel,
-    LandmarkNavigation,
+    NavigationTabs,
+    CustomBottomSheet,
+    DesktopPanel,
     AboutPanel,
     ExperiencePanel,
     EducationPanel,
@@ -59,8 +79,9 @@ export default {
   setup(props) {
     const mapContainer = ref(null)
     const map = ref(null)
-    const selectedLandmark = ref(null)
     const currentPanel = ref(null)
+    const activeTab = ref(null)
+    const showPanel = ref(false)
     const router = useRouter()
 
     const mapCenter = [16.37973, 48.19098]
@@ -76,95 +97,92 @@ export default {
       return darkMode ? '0197ec0d-288f-7ee9-8087-3fa86231e214' : '0197ec0a-c047-758a-b063-9a6c416c1be5'
     }
 
+    const isMapStyleLoading = ref(false)
+
     watch(isDarkTheme, (newValue = false) => {
-      if (map.value) {
-        map.value.setStyle('');
-        map.value.setStyle(`https://api.maptiler.com/maps/${getMapStyleId(newValue)}/style.json?key=${process.env.VUE_APP_MAPTILER_API_KEY}`);
+      if (map.value && !isMapStyleLoading.value) {
+        isMapStyleLoading.value = true
+        
+        // Markers will be automatically removed by setStyle, no need to manually remove
+        markers.length = 0
+        
+        // Set new style
+        map.value.setStyle(`https://api.maptiler.com/maps/${getMapStyleId(newValue)}/style.json?key=${process.env.VUE_APP_MAPTILER_API_KEY}`)
+        
+        // Wait for the complete style load before re-adding markers
+        const handleStyleLoad = () => {
+          isMapStyleLoading.value = false
+          addMarkers()
+          map.value.off('load', handleStyleLoad) // Remove listener to prevent memory leaks
+        }
+        
+        map.value.on('load', handleStyleLoad)
       }
-    });
+    })
 
     const landmarks = [
       {
         id: 'about',
-        label: 'Über mich',
+        label: 'About me',
         icon: 'HomeIcon',
         route: '/about',
         coordinates: [16.33568, 48.18409]
       },
       {
         id: 'experience',
-        label: 'Praktikum',
+        label: 'Experience',
         icon: 'BriefcaseIcon',
-        route: '/experience/1',
+        route: '/experience',
         coordinates: [16.36503, 48.24316]
       },
       {
-        id: 'experience',
-        label: 'Zivildienst',
-        icon: 'BriefcaseIcon',
-        route: '/experience/2',
-        coordinates: [16.41157, 48.19036]
-      },
-      {
-        id: 'experience',
-        label: 'rath-it.solutions',
-        icon: 'BriefcaseIcon',
-        route: '/experience/3',
-        coordinates: [16.32376, 48.17834]
-      },
-      {
         id: 'education',
-        label: 'Matura - HLW',
+        label: 'Education',
         icon: 'AcademicCapIcon',
-        route: '/education/1',
-        coordinates: [16.4414, 48.2416]
-      },
-      {
-        id: 'education',
-        label: 'Bachelor - Informatik',
-        icon: 'AcademicCapIcon',
-        route: '/education/2',
+        route: '/education',
         coordinates: [16.37736, 48.23923]
       },
       {
-        id: 'education',
-        label: 'Auslandssemester - Den Haag',
-        icon: 'AcademicCapIcon',
-        route: '/education/3',
-        coordinates: [16.56290, 48.11965]
-      },
-      {
-        id: 'education',
-        label: 'TU Wien - Geodäsie',
-        icon: 'AcademicCapIcon',
-        route: '/education/4',
-        coordinates: [16.36740, 48.19875]
-      },
-      // {
-      //   id: 'projects',
-      //   label: 'Projects',
-      //   icon: 'FolderOpenIcon',
-      //   route: '/projects',
-      //   coordinates: [16.33568, 48.18409]
-      // }
+        id: 'projects',
+        label: 'Projects',
+        icon: 'FolderOpenIcon',
+        route: '/projects',
+        coordinates: [16.33568, 48.18409]
+      }
     ]
 
-    const markers = [];
+    const markers = []
 
     const addMarkers = () => {
-      // Remove old markers
-      markers.forEach(marker => marker.remove());
-      markers.length = 0;
-      // Add new markers
+      // Only proceed if map is ready and not loading
+      if (!map.value || isMapStyleLoading.value) {
+        return
+      }
+      
+      // Remove old markers safely
+      markers.forEach(marker => {
+        try {
+          marker.remove()
+        } catch (e) {
+          console.warn('Error removing marker:', e)
+        }
+      })
+      markers.length = 0
+      
+      // Add new markers for main navigation items
       landmarks.forEach(landmark => {
-        const marker = new maplibregl.Marker({
-          element: createCustomMarker(landmark)
-        })
-          .setLngLat(landmark.coordinates)
-          .addTo(map.value);
-        markers.push(marker);
-      });
-    };
+        try {
+          const marker = new maplibregl.Marker({
+            element: createCustomMarker(landmark)
+          })
+            .setLngLat(landmark.coordinates)
+            .addTo(map.value)
+          markers.push(marker)
+        } catch (e) {
+          console.warn('Error adding marker:', e)
+        }
+      })
+    }
 
     onMounted(() => {
       map.value = new maplibregl.Map({
@@ -181,9 +199,11 @@ export default {
       });
 
       map.value.on('load', () => {
-        map.value.resize() // fix canvas height sometimes not set to 100% 
-        addMarkers()
-      });
+        map.value.resize() // fix canvas height sometimes not set to 100%
+        if (!isMapStyleLoading.value) {
+          addMarkers()
+        }
+      })
     })
 
 
@@ -269,7 +289,7 @@ export default {
       })
 
       // Add click event
-      markerEl.addEventListener('click', () => selectLandmark(landmark))
+      markerEl.addEventListener('click', () => onTabSelected(landmark))
 
       // Assemble the marker
       markerEl.appendChild(tooltip)
@@ -306,32 +326,68 @@ export default {
       return svg
     }
 
+    const onTabSelected = (tab) => {
+      activeTab.value = tab.id
+      currentPanel.value = tab.id + 'Panel'
+      showPanel.value = true
+      
+      // Find the landmark for map animation
+      const landmark = landmarks.find(l => l.id === tab.id)
+      if (landmark) {
+        router.push(landmark.route)
+        
+        // Only animate map if it's ready and not loading
+        if (map.value && !isMapStyleLoading.value && map.value.isStyleLoaded()) {
+          try {
+            map.value.flyTo({
+              center: landmark.coordinates,
+              zoom: 14,
+              duration: 2000
+            })
+          } catch (e) {
+            console.warn('Error during map flyTo:', e)
+          }
+        }
+      }
+    }
+
     const selectLandmark = (landmark) => {
-      selectedLandmark.value = landmark
+      activeTab.value = landmark.id
       currentPanel.value = landmark.id + 'Panel'
+      showPanel.value = true
       router.push(landmark.route)
 
-      if (map.value) {
-        map.value.flyTo({
-          center: landmark.coordinates,
-          zoom: 14,
-          duration: 2000
-        })
+      // Only animate map if it's ready and not loading
+      if (map.value && !isMapStyleLoading.value && map.value.isStyleLoaded()) {
+        try {
+          map.value.flyTo({
+            center: landmark.coordinates,
+            zoom: 14,
+            duration: 2000
+          })
+        } catch (e) {
+          console.warn('Error during map flyTo:', e)
+        }
       }
     }
 
     const closeLandmark = () => {
-
-      selectedLandmark.value = null
+      activeTab.value = null
       currentPanel.value = null
+      showPanel.value = false
       router.push('/')
 
-      if (map.value) {
-        map.value.flyTo({
-          center: mapCenter,
-          zoom: 11,
-          duration: 2000
-        })
+      // Only animate map if it's ready and not loading
+      if (map.value && !isMapStyleLoading.value && map.value.isStyleLoaded()) {
+        try {
+          map.value.flyTo({
+            center: mapCenter,
+            zoom: 11,
+            duration: 2000
+          })
+        } catch (e) {
+          console.warn('Error during map flyTo:', e)
+        }
       }
     }
 
@@ -344,13 +400,29 @@ export default {
     // Update currentPanel based on props
     const updateCurrentPanel = () => {
       if (props.panel && map.value) {
-        currentPanel.value = props.panel + 'Panel'
-        const panelRouteRegex = new RegExp(`^/${props.panel}(?:/${props.id || '\\d+'})?$`);
-        const landmark = landmarks.find(i => panelRouteRegex.test(i.route));
-        selectLandmark(landmark)
+        const landmark = landmarks.find(l => l.id === props.panel)
+        if (landmark) {
+          activeTab.value = props.panel
+          currentPanel.value = props.panel + 'Panel'
+          showPanel.value = true
+          
+          // Only animate map if it's ready and not loading
+          if (map.value && !isMapStyleLoading.value && map.value.isStyleLoaded()) {
+            try {
+              map.value.flyTo({
+                center: landmark.coordinates,
+                zoom: 14,
+                duration: 2000
+              })
+            } catch (e) {
+              console.warn('Error during map flyTo:', e)
+            }
+          }
+        }
       } else {
+        activeTab.value = null
         currentPanel.value = null
-        selectedLandmark.value = null
+        showPanel.value = false
       }
     }
 
@@ -361,13 +433,15 @@ export default {
     return {
       mapContainer,
       landmarks,
-      selectedLandmark,
       isDarkTheme,
       isMobile,
+      activeTab,
+      showPanel,
+      currentPanel,
+      onTabSelected,
       selectLandmark,
       closeLandmark,
       toggleTheme,
-      currentPanel,
       updateCurrentPanel
     }
   }
@@ -397,7 +471,7 @@ export default {
 }
 
 .theme-toggle-btn:hover {
-  @apply shadow-xl transform scale-105;
+  transform: scale(1.05);
 }
 
 .theme-toggle-btn.dark {

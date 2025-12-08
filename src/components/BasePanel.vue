@@ -1,7 +1,13 @@
 <template>
   <transition name="fade">
     <div v-if="visible" :class="panelClass" :style="panelStyle" @touchstart="onTouchStart" @touchmove="onTouchMove" @touchend="onTouchEnd">
-      <div class="panel-content p-8 ">
+      <div class="drag-handle" :class="[
+        isDarkTheme?.value ? 'bg-gray-600' : 'bg-gray-400'
+      ]"></div>
+      <div class="panel-content" :class="[
+        'rounded-2xl',
+        !isDarkTheme.value ? 'bg-gray-900 text-white' : 'bg-white text-gray-900',
+      ]">
         <transition name="slide-fade" mode="out-in">
           <slot />
         </transition>
@@ -27,20 +33,19 @@ const dragOffset = ref(0);
 const panelClass = computed(() => {
   return [
     'fixed z-40 shadow-2xl opacity-95',
-    dragging ? '' : 'transition-all duration-300',
-    !isDarkTheme?.value ? 'bg-white text-gray-900' : 'bg-gray-900 text-white',
+    isDarkTheme?.value ? 'bg-gray-900 text-white' : 'bg-white text-gray-900',
     isMobile.value
       ? maximized.value
-        ? 'left-0 right-0 bottom-0 top-12 rounded-t-2xl' // maximized mobile
-        : 'panel-minimized left-0 right-0 bottom-0 h-16 rounded-t-2xl'   // minimized mobile
+        ? 'left-0 right-0 bottom-0 top-32 rounded-t-2xl overflow-y-scroll' // maximized mobile
+        : 'left-0 right-0 bottom-0 h-16 rounded-t-2xl'   // minimized mobile
       : currentPanel.value === null
-        ? 'top-8 right-8 bottom-8 w-full max-w-md rounded-2xl max-h-min' // maximized desktop
-        : 'top-8 right-8 bottom-8 w-full max-w-md rounded-2xl overflow-y-scroll'
+        ? 'top-8 right-8 bottom-8 w-full max-w-md rounded-2xl overflow-hidden max-h-min' // maximized desktop
+        : 'top-8 right-8 bottom-8 w-full max-w-md rounded-2xl overflow-y-scroll' // minimized desktop
   ];
 });
 
 const panelStyle = computed(() => {
-  if (!isMobile.value || !dragging) return {};
+  if (!isMobile.value) return {};
   return {
     transform: `translateY(${dragOffset.value}px)`,
     transition: dragging ? 'none' : 'transform 0.3s ease-out'
@@ -49,6 +54,17 @@ const panelStyle = computed(() => {
 
 const onTouchStart = (e) => {
   if (!isMobile.value) return;
+  
+  // Only start dragging if touching the drag handle area or if panel is minimized
+  if (maximized.value) {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const touchY = e.touches[0].clientY;
+    const relativeY = touchY - rect.top;
+    
+    // Only allow dragging from the top 50px (drag handle area)
+    if (relativeY > 50) return;
+  }
+  
   dragging = true;
   startY = e.touches[0].clientY;
 };
@@ -89,12 +105,26 @@ const onTouchEnd = () => {
 </script>
 
 <style scoped>
-.panel-minimized .panel-content {
-  overflow: hidden;
+
+
+@media (min-width: 768px) {
+  .drag-handle {
+    display: none;
+  }
+}
+
+.drag-handle {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 40px;
+  height: 4px;
+  border-radius: 2px;
+  z-index: 50;
 }
 
 .panel-content {
-  overflow: auto;
   scrollbar-width: none; /* Firefox */
   -ms-overflow-style: none; /* IE and Edge */
 }
