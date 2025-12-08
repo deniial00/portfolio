@@ -25,30 +25,37 @@
   </div>
 </template>
 
-<script>
-import { ref, onUnmounted, inject, provide, watch, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
+<script lang="ts">
+import { ref, onUnmounted, inject, provide, watch, onMounted, type Ref } from 'vue'
+import { useRouter, type Router } from 'vue-router'
 import maplibregl from 'maplibre-gl'
 import BasePanel from '../components/BasePanel.vue'
-import LandmarkNavigation from '../components/LandmarkNavigation.vue'
-import AboutPanel from '../components/panels/AboutPanel.vue'
-import ExperiencePanel from '../components/panels/ExperiencePanel.vue'
-import EducationPanel from '../components/panels/EducationPanel.vue'
-import SkillsPanel from '../components/panels/SkillsPanel.vue'
-import ProjectsPanel from '../components/panels/ProjectsPanel.vue'
-import ContactPanel from '../components/panels/ContactPanel.vue'
+
+interface Landmark {
+  id: string
+  label: string
+  icon: string
+  route: string
+  coordinates: [number, number]
+}
+
+interface Props {
+  panel: string | null
+  id?: string
+}
+
 export default {
   name: 'MapNavigation',
-  components: {
-    BasePanel,
-    LandmarkNavigation,
-    AboutPanel,
-    ExperiencePanel,
-    EducationPanel,
-    SkillsPanel,
-    ProjectsPanel,
-    ContactPanel,
-  },
+  // components: {
+  //   BasePanel,
+  //   LandmarkNavigation,
+  //   AboutPanel,
+  //   ExperiencePanel,
+  //   EducationPanel,
+  //   SkillsPanel,
+  //   ProjectsPanel,
+  //   ContactPanel,
+  // },
   props: {
     panel: {
       type: String,
@@ -56,34 +63,37 @@ export default {
     },
     id: String
   },
-  setup(props) {
-    const mapContainer = ref(null)
-    const map = ref(null)
-    const selectedLandmark = ref(null)
-    const currentPanel = ref(null)
-    const router = useRouter()
+  setup(props: Props) {
+    const mapContainer: Ref<HTMLDivElement | null> = ref(null)
+    const map: Ref<maplibregl.Map | null> = ref(null)
+    const selectedLandmark: Ref<Landmark | null> = ref(null)
+    const currentPanel: Ref<string | null> = ref(null)
+    const router: Router = useRouter()
 
-    const mapCenter = [16.37973, 48.19098]
+    const mapCenter: [number, number] = [16.37973, 48.19098]
 
-    const isDarkTheme = inject('isDarkTheme')
-    const isMobile = inject('isMobile')
-    const toggleTheme = inject('toggleTheme')
+    const isDarkTheme = inject<Ref<boolean>>('isDarkTheme')
+    const isMobile = inject<Ref<boolean>>('isMobile')
+    const toggleTheme = inject<() => void>('toggleTheme')
+
+
+    const mapTilerApiKey = import.meta.env.VITE_APP_MAPTILER_API_KEY
 
     provide('currentPanel', currentPanel)
 
     // Define MapTiler styles for light and dark modes
-    const getMapStyleId = (darkMode = false) => {
+    const getMapStyleId = (darkMode: boolean = false): string => {
       return darkMode ? '0197ec0d-288f-7ee9-8087-3fa86231e214' : '0197ec0a-c047-758a-b063-9a6c416c1be5'
     }
 
-    watch(isDarkTheme, (newValue = false) => {
+    watch(isDarkTheme, (newValue: boolean = false) => {
       if (map.value) {
-        map.value.setStyle('');
-        map.value.setStyle(`https://api.maptiler.com/maps/${getMapStyleId(newValue)}/style.json?key=${process.env.VUE_APP_MAPTILER_API_KEY}`);
+        map.value.setStyle('')
+        map.value.setStyle(`https://api.maptiler.com/maps/${getMapStyleId(newValue)}/style.json?key=${mapTilerApiKey}`)
       }
-    });
+    })
 
-    const landmarks = [
+    const landmarks: Landmark[] = [
       {
         id: 'about',
         label: 'Über mich',
@@ -140,36 +150,30 @@ export default {
         route: '/education/4',
         coordinates: [16.36740, 48.19875]
       },
-      // {
-      //   id: 'projects',
-      //   label: 'Projects',
-      //   icon: 'FolderOpenIcon',
-      //   route: '/projects',
-      //   coordinates: [16.33568, 48.18409]
-      // }
     ]
 
-    const markers = [];
+    const markers: maplibregl.Marker[] = []
 
-    const addMarkers = () => {
+    const addMarkers = (): void => {
       // Remove old markers
-      markers.forEach(marker => marker.remove());
-      markers.length = 0;
+      markers.forEach(marker => marker.remove())
+      markers.length = 0
       // Add new markers
       landmarks.forEach(landmark => {
         const marker = new maplibregl.Marker({
           element: createCustomMarker(landmark)
         })
           .setLngLat(landmark.coordinates)
-          .addTo(map.value);
-        markers.push(marker);
-      });
-    };
+          .addTo(map.value!)
+        markers.push(marker)
+      })
+    }
 
     onMounted(() => {
+      console.log(mapTilerApiKey);
       map.value = new maplibregl.Map({
-        container: mapContainer.value,
-        style: `https://api.maptiler.com/maps/${getMapStyleId(isDarkTheme)}/style.json?key=${process.env.VUE_APP_MAPTILER_API_KEY}`,
+        container: mapContainer.value!,
+        style: `https://api.maptiler.com/maps/${getMapStyleId(isDarkTheme?.value)}/style.json?key=${mapTilerApiKey}`,
         center: mapCenter,
         maxBounds: [
           [16.05, 48.00],
@@ -178,16 +182,15 @@ export default {
         zoom: 11,
         maxZoom: 16,
         minZoom: 11
-      });
+      })
 
       map.value.on('load', () => {
-        map.value.resize() // fix canvas height sometimes not set to 100% 
+        map.value!.resize()
         addMarkers()
-      });
+      })
     })
 
-
-    const createCustomMarker = (landmark) => {
+    const createCustomMarker = (landmark: Landmark): HTMLDivElement => {
       const el = document.createElement('div')
 
       // Create the main marker element
@@ -278,7 +281,7 @@ export default {
       return el
     }
 
-    const createSVGIcon = (iconName) => {
+    const createSVGIcon = (iconName: string): SVGSVGElement => {
       const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
       svg.style.cssText = 'width: 24px; height: 24px;'
       svg.setAttribute('fill', 'none')
@@ -287,7 +290,7 @@ export default {
       svg.setAttribute('stroke-width', '2')
 
       // Map icon types to SVG paths
-      const iconPaths = {
+      const iconPaths: Record<string, string> = {
         'HomeIcon': 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6',
         'BriefcaseIcon': 'M20.25 14.15v4.25c0 1.094-.787 2.036-1.872 2.18-2.087.277-4.216.42-6.378.42s-4.291-.143-6.378-.42c-1.085-.144-1.872-1.086-1.872-2.18v-4.25m16.5 0a2.18 2.18 0 00.75-1.661V8.706c0-1.081-.768-2.015-1.837-2.175a48.114 48.114 0 00-3.413-.387m4.5 8.006c-.194.165-.42.295-.673.38A23.978 23.978 0 0112 15.75c-2.648 0-5.195-.429-7.577-1.22a2.016 2.016 0 01-.673-.38m0 0A2.18 2.18 0 013 12.489V8.706c0-1.081.768-2.015 1.837-2.175a48.111 48.111 0 013.413-.387m7.5 0V5.25A2.25 2.25 0 0013.5 3h-3a2.25 2.25 0 00-2.25 2.25v.894m7.5 0a48.667 48.667 0 00-7.5 0M12 12.75h.008v.008H12v-.008z',
         'AcademicCapIcon': 'M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222',
@@ -306,7 +309,7 @@ export default {
       return svg
     }
 
-    const selectLandmark = (landmark) => {
+    const selectLandmark = (landmark: Landmark): void => {
       selectedLandmark.value = landmark
       currentPanel.value = landmark.id + 'Panel'
       router.push(landmark.route)
@@ -320,8 +323,7 @@ export default {
       }
     }
 
-    const closeLandmark = () => {
-
+    const closeLandmark = (): void => {
       selectedLandmark.value = null
       currentPanel.value = null
       router.push('/')
@@ -342,12 +344,14 @@ export default {
     })
 
     // Update currentPanel based on props
-    const updateCurrentPanel = () => {
+    const updateCurrentPanel = (): void => {
       if (props.panel && map.value) {
         currentPanel.value = props.panel + 'Panel'
-        const panelRouteRegex = new RegExp(`^/${props.panel}(?:/${props.id || '\\d+'})?$`);
-        const landmark = landmarks.find(i => panelRouteRegex.test(i.route));
-        selectLandmark(landmark)
+        const panelRouteRegex = new RegExp(`^/${props.panel}(?:/${props.id || '\\d+'})?$`)
+        const landmark = landmarks.find(i => panelRouteRegex.test(i.route))
+        if (landmark) {
+          selectLandmark(landmark)
+        }
       } else {
         currentPanel.value = null
         selectedLandmark.value = null
@@ -374,7 +378,7 @@ export default {
 }
 </script>
 
-<style scoped>
+<style scoped>  
 .map-container {
   position: relative;
   width: 100%;
@@ -390,14 +394,13 @@ export default {
   display: none;
 }
 
-/* Theme Toggle Styles */
 .theme-toggle-btn {
   background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
   border: 2px solid rgba(255, 255, 255, 0.8);
 }
 
 .theme-toggle-btn:hover {
-  @apply shadow-xl transform scale-105;
+  /* @apply shadow-xl transform scale-105; */
 }
 
 .theme-toggle-btn.dark {
