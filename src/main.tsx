@@ -1,4 +1,4 @@
-import { createMemo, createSignal, For, onCleanup, onMount } from 'solid-js'
+import { createMemo, createSignal, For, onCleanup, onMount, Show } from 'solid-js'
 import { render } from 'solid-js/web'
 import { ArrowDown, ArrowRight, ArrowUp, ArrowUpRight, Award, Bike, Footprints, Github, LayoutGrid, List, MapPin, Menu, Moon, Mountain, Sun, Waves, X } from 'lucide-solid'
 import '@fontsource-variable/geist/index.css'
@@ -119,9 +119,12 @@ function Portfolio() {
               'Angefangen habe ich bei GeoLibre, später kam RustGIS dazu. Außerdem arbeite ich an der Projektfreigabe, an Deployment-Werkzeugen, der Layerverwaltung in MapLibre und der Rasterverarbeitung in terrio.',
             )}</p>
           </div>
-          <a href="https://github.com/search?q=org%3Aopengeos+author%3Adeniial00+is%3Amerged&amp;type=pullrequests" target="_blank" rel="noopener">
-            <Github size={19}/>{t('150+ merged PRs', '150+ gemergte Pull Requests')} <ArrowUpRight size={16}/>
-          </a>
+          <div class="pr-total">
+            <strong>{t('150+ merged PRs', '150+ gemergte Pull Requests')}</strong>
+            <a href="https://github.com/search?q=org%3Aopengeos+author%3Adeniial00+is%3Apr+is%3Amerged+is%3Apublic&amp;type=pullrequests" target="_blank" rel="noopener">
+              <Github size={17}/>{t('See public contributions', 'Öffentliche Beiträge ansehen')} <ArrowUpRight size={16}/>
+            </a>
+          </div>
         </div>
         <div class="projects" classList={{ list: list() }}>
           <For each={projects()}>{(item, index) => <button class="project" onClick={() => openProject(index())}>
@@ -242,17 +245,25 @@ function Portfolio() {
         <div class="case-content">
           <h2 id="project-title" tabindex="-1" ref={heading}>{project().name}</h2>
           <span class="role">{project().role}</span>
+          <Show when={project().pullRequests}>{pulls =>
+            <a class="pr-link" href={pulls().url} target="_blank" rel="noopener">
+              <Github size={18}/>{pulls().count}+ {t('merged pull requests', 'gemergte Pull Requests')} <ArrowUpRight size={16}/>
+            </a>
+          }</Show>
           <div class="tags"><For each={project().tech}>{tag => <span class="mono">{tag}</span>}</For></div>
           <h3>{project().title}</h3>
           <p>{project().story[0]}</p>
           <img class="example" loading="lazy" src={project().image} alt={project().alt}/>
           <p>{project().story[1]}</p>
-          <For each={project().contributions}>{entry =>
-            <a class="contribution" href={entry.url} target="_blank" rel="noopener">
-              <strong>{entry.title} <ArrowUpRight size={16}/></strong>
-              {entry.text}
-            </a>
-          }</For>
+          <Show when={project().contributions.length}>
+            <h4 class="category mono">{t('Selected contributions', 'Ausgewählte Beiträge')}</h4>
+            <For each={project().contributions}>{entry =>
+              <div class="contribution">
+                <strong>{entry.title}</strong>
+                {entry.text}
+              </div>
+            }</For>
+          </Show>
           <div class="links"><For each={project().links}>{link => <a href={link.url} target="_blank" rel="noopener">{link.label} <ArrowUpRight/></a>}</For></div>
           <button class="next" onClick={() => openProject((selected() + 1) % projects().length)}>{t('Next', 'Weiter')}: {projects()[(selected() + 1) % projects().length].name}<ArrowRight size={18}/></button>
         </div>

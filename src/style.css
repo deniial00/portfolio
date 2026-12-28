@@ -96,7 +96,11 @@ sup { font: 500 .32em var(--mono); vertical-align: top; letter-spacing: -.04em; 
 .maintainer p { max-width: 77ch; color: var(--muted); margin-top: 8px; line-height: 1.5; text-wrap: pretty; letter-spacing: -.012em }
 .maintainer a, .tools, .tools a { display: flex; align-items: center; gap: 9px }
 .maintainer a { flex-shrink: 0; font-size: 15px; letter-spacing: -.015em; font-weight: 540 }
-.maintainer a:hover, .profile a:hover, .contribution:hover strong { color: var(--accent) }
+.pr-total { flex-shrink: 0 }
+.pr-total strong { display: block; font-size: 19px; font-weight: 570; letter-spacing: -.03em; margin-bottom: 5px }
+.pr-total a { color: var(--muted) }
+.pr-link { display: inline-flex; align-items: center; gap: 7px; margin-top: 12px; font-size: 15px; font-weight: 540 }
+.maintainer a:hover, .profile a:hover, .pr-link:hover { color: var(--accent) }
 .tools { margin-top: 25px; flex-wrap: wrap; font-size: 11px; color: var(--muted) }
 .tools a { padding: 6px 10px; text-transform: none; font-size: 13px; letter-spacing: 0; background: var(--subtle); color: var(--ink); border-radius: 6px }
 .tools a:hover { background: var(--ink); color: var(--paper) }
@@ -183,8 +187,8 @@ dialog::backdrop { background: #16181273; backdrop-filter: blur(6px) }
 .case p { font-size: 16px }
 .example { margin: 22px auto; width: 100%; max-height: 55dvh; object-fit: contain; border-radius: 8px }
 .contribution { display: block; padding: 17px 0; border-bottom: 1px solid var(--rule); font-size: 15px; color: var(--muted); letter-spacing: -.012em }
-.case p + .contribution { margin-top: 23px; border-top: 1px solid var(--rule) }
-.contribution strong { display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px; font-size: 16px; font-weight: 580; color: var(--ink) }
+.case .category { margin: 30px 0 0; border-bottom: 1px solid var(--rule); padding-bottom: 10px; color: var(--accent) }
+.contribution strong { display: block; margin-bottom: 5px; font-size: 16px; font-weight: 580; color: var(--ink) }
 .case .links { gap: 12px 25px; font-size: 14px }
 .case .links:empty { display: none }
 .next { margin-top: 30px; border-top: 1px solid var(--rule); width: 100%; padding-top: 24px; justify-content: space-between; font-weight: 540 }
