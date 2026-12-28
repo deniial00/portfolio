@@ -10,7 +10,7 @@ WORKDIR /app
 COPY package*.json yarn.lock ./
 
 # install project dependencies
-RUN yarn install
+RUN yarn install --frozen-lockfile
 
 # copy project files and folders to the current working directory
 COPY . .

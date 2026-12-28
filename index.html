@@ -2,13 +2,32 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta property="og:image" content="./thats-me.webp" />
-    <title>Daniel Hofbauer | Portfolio</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f8f8f4" />
+    <script>
+      // Choose the initial palette before the stylesheet and application arrive.
+      const root = document.documentElement
+      let theme, lang
+      try {
+        theme = localStorage.getItem('theme')
+        lang = localStorage.getItem('lang')
+      } catch { /* Storage is optional. */ }
+      if (theme === 'dark' || theme === 'light') {
+        root.dataset.themeOverride = ''
+      } else {
+        theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+      }
+      root.dataset.theme = theme
+      root.style.colorScheme = theme
+      root.lang = lang || (navigator.language.startsWith('de') ? 'de' : 'en')
+    </script>
+    <title>Daniel Hofbauer — GIS &amp; Agentic Engineering</title>
+    <meta name="description" content="Daniel Hofbauer, geospatial engineer at Austrian Power Grid AG and OpenGeos maintainer in Vienna. Explore GeoLibre, RustGIS, Betongold Austria and research on AI for engineering." />
+    <link rel="icon" href="/mark.svg" type="image/svg+xml" />
+    <link rel="preload" href="/glockner.webp" as="image" />
   </head>
   <body>
     <div id="app"></div>
-    <script type="module" src="/src/main.ts"></script>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

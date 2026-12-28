@@ -1,196 +1,20 @@
-# 🌟 Vue Portfolio - Interactive Map Navigation
+# Daniel Hofbauer — GIS & agentic engineering
 
-A modern, interactive portfolio website built with Vue 3 and MapLibre GL, featuring a unique map-based navigation system and beautiful light/dark theme switching.
+A SolidJS portfolio with an interactive alpine map, project case studies and two illustrative research maps. Select a waypoint or a project in the grid or list. Drag the relief map, or focus it and use the arrow keys to pan, `+` / `-` to zoom and `Home` to reset. The trail is a project index, not a hiking route.
 
-## ✨ Features
+## Run locally
 
-### 🗺️ Interactive Map Navigation
-- **MapLibre GL Integration**: Smooth, interactive map with custom landmarks
-- **Landmark-Based Routing**: Navigate through different sections using map markers
-- **Custom Markers**: Beautiful animated markers for each portfolio section
-- **Smooth Transitions**: Animated map movements between sections
+Use Node.js 22.12+ and Yarn Classic. No API keys or external tile server required.
 
-### 🎨 Theme System
-- **Light/Dark Mode Toggle**: Beautiful sun/moon toggle button in the top-left
-- **Custom MapTiler Styles**: Professional map styling that switches with themes
-- **Hover Effects**: Sun beams extend and moon glows on hover
-- **System Preference Detection**: Automatically detects user's system theme
-
-### 📱 Modern UI/UX
-- **Responsive Design**: Works perfectly on desktop and mobile
-- **Tailwind CSS**: Utility-first styling with custom components
-- **Smooth Animations**: 300ms transitions throughout the interface
-- **Accessibility**: Built with accessibility best practices
-
-### 🚀 Portfolio Sections
-- **Home**: Introduction and overview
-- **Experience**: Professional work history
-- **Education**: Academic background
-- **Skills**: Technical competencies
-- **Projects**: Featured work and achievements
-- **Contact**: Get in touch information
-
-## 🛠️ Tech Stack
-
-### Frontend
-- **Vue 3**: Modern JavaScript framework with Composition API
-- **Vue Router**: Client-side routing for SPA navigation
-- **MapLibre GL**: Interactive maps and geospatial visualization
-- **Tailwind CSS v4**: Utility-first CSS framework
-- **Heroicons**: Beautiful SVG icons
-
-### Build Tools
-- **Vue CLI**: Development and build tooling
-- **Webpack**: Module bundling and hot reload
-- **Babel**: JavaScript transpilation
-- **PostCSS**: CSS processing and optimization
-- **ESLint**: Code linting and formatting
-
-### Deployment
-- **Docker**: Containerized deployment
-- **Node.js**: Runtime environment
-- **Serve**: Static file serving in production
-
-## 🚀 Quick Start
-
-### Prerequisites
-- Node.js (v16 or higher)
-- Yarn package manager
-- Docker (optional, for containerized deployment)
-
-### Development Setup
-
-1. **Clone the repository**
-   ```bash
-   git clone <repository-url>
-   cd portfolio
-   ```
-
-2. **Install dependencies**
-   ```bash
-   yarn install
-   ```
-
-3. **Start development server**
-   ```bash
-   yarn serve
-   ```
-
-4. **Open in browser**
-   ```
-   http://localhost:8080
-   ```
-
-### Available Scripts
-
-```bash
-# Development server with hot reload
-yarn serve
-
-# Build for production
-yarn build
-
-# Lint and fix files
-yarn lint
-
-# Type checking (if using TypeScript)
-yarn typecheck
+```sh
+yarn install --frozen-lockfile
+yarn dev
 ```
 
-## 🐳 Docker Deployment
+`yarn build` type-checks and builds the static site in `dist`. Run `yarn preview` for a local preview. The Docker image serves the production build on port 8080.
 
-### Build Docker Image
-```bash
-docker build -t portfolio .
-```
+## Credits
 
-### Run Container
-```bash
-docker run -p 8080:8080 portfolio
-```
-
-### Docker Compose (Optional)
-```yaml
-version: '3.8'
-services:
-  portfolio:
-    build: .
-    ports:
-      - "8080:8080"
-    restart: unless-stopped
-```
-
-## 🗺️ Map Configuration
-
-The project uses MapTiler for map styling with custom API keys. The map features:
-
-- **Light Mode**: Clean, minimal styling for daytime viewing
-- **Dark Mode**: Dark theme perfect for night browsing
-- **Vienna Focus**: Centered on Vienna with custom bounds
-- **Zoom Controls**: Restricted zoom levels for optimal viewing
-- **Custom Landmarks**: Six interactive portfolio sections
-
-### Map Bounds
-- **Center**: Vienna, Austria
-- **Zoom Range**: 11-15 levels
-- **Bounds**: Restricted to Vienna metropolitan area
-
-## 🎯 Project Structure
-
-```
-portfolio/
-├── public/              # Static assets
-├── src/
-│   ├── assets/         # Images, styles, and resources
-│   ├── components/     # Vue components
-│   │   ├── MapNavigation.vue    # Main map component
-│   ├── views/          # Page components
-│   │   ├── Home.vue
-│   │   ├── Experience.vue
-│   │   ├── Education.vue
-│   │   ├── Skills.vue
-│   │   ├── Projects.vue
-│   │   └── Contact.vue
-│   ├── App.vue         # Root component
-│   └── main.js         # Application entry point
-├── Dockerfile          # Docker configuration
-├── package.json        # Dependencies and scripts
-├── tailwind.config.js  # Tailwind CSS configuration
-└── vue.config.js       # Vue CLI configuration
-```
-
-## 📊 Performance
-
-- **Lighthouse Score**: 90+ across all categories
-- **Bundle Size**: Optimized with tree-shaking
-- **Loading Time**: Fast initial load with code splitting
-- **SEO Ready**: Meta tags and structured data
-
-## 🔧 Troubleshooting
-
-### Common Issues
-
-1. **Map not loading**: Check MapTiler API key and network connectivity
-2. **Theme toggle not working**: Verify CSS classes and JavaScript event handlers
-3. **Build errors**: Clear node_modules and reinstall dependencies
-4. **Hot reload issues**: Restart development server
-
-### Debug Mode
-Enable debug logging by setting:
-```javascript
-Vue.config.devtools = true
-```
-
-## 🙏 Acknowledgments
-
-- **MapLibre GL**: For excellent mapping capabilities
-- **MapTiler**: For beautiful map styles
-- **Vue.js Team**: For the amazing framework
-- **Tailwind CSS**: For utility-first styling
-- **Heroicons**: For beautiful SVG icons
-
----
-
-**Made with ❤️ and Vue.js**
-
-For questions or support, please open an issue in the repository.
+- The Grossglockner relief and 50 m contours are derived from [Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/), accessed December 28, 2026. Austria terrain data © offene Daten Österreichs – Digitales Geländemodell (DGM) Österreich ([CC BY 3.0 AT](https://creativecommons.org/licenses/by/3.0/at/)). Europe terrain data produced using Copernicus data and information funded by the European Union – EU-DEM layers.
+- [RustGIS](https://github.com/opengeos/RustGIS) and [GeoLibre](https://github.com/opengeos/GeoLibre) project covers are cropped from their [world map](https://assets.rustgis.app/images/hero.webp) and [NYC showcase](https://assets.geolibre.app/images/nyc-buildings.webp). Case study screenshots: [RustGIS engineering coordinates](https://github.com/opengeos/RustGIS/pull/5154) and [GeoLibre MCP map preview](https://github.com/opengeos/GeoLibre/pull/3097).
+- Betongold Austria uses the game’s [illustrated board](https://games.hofbauer.cloud/map/paint-1600.webp) and [official artwork](https://games.hofbauer.cloud/paint/imperial-share.png). The research maps are original schematic illustrations, not cadastral records.
