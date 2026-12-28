@@ -1,22 +1,13 @@
-FROM node:22-alpine
-
-# install serve for serving static content
-RUN yarn global add serve
-
-# make the 'app' folder the current working directory
+FROM --platform=$BUILDPLATFORM node:22-alpine AS build
 WORKDIR /app
-
-# copy package.json and yarn.lock
-COPY package*.json yarn.lock ./
-
-# install project dependencies
-RUN yarn install --frozen-lockfile
-
-# copy project files and folders to the current working directory
-COPY . .
-
-# build app for production with minification
+COPY package.json yarn.lock ./
+RUN yarn install --frozen-lockfile && yarn cache clean
+COPY index.html tsconfig.json vite.config.ts ./
+COPY src ./src
+COPY public ./public
 RUN yarn build
 
+FROM nginx:alpine
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /app/dist/ /usr/share/nginx/html/
 EXPOSE 8080
-CMD ["serve", "-s", "dist", "-l", "8080"]
