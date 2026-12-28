@@ -25,12 +25,12 @@ export default function ExchangeStudy() {
         <div class="kicker mono">{t('The Hague · Exchange semester · 2023', 'Den Haag · Auslandssemester · 2023')}</div>
         <h2 id="exchange-title">{t('Student feedback dashboard', 'Feedback-Dashboard für Studierende')}</h2>
         <p>{t(
-          'During my European Project Semester at The Hague University of Applied Sciences, three teammates and I built a dashboard for students and teachers. Grades, assignments and feedback were spread across several tools, making it hard to follow someone’s progress.',
-          'Für das European Project Semester war ich an der Hochschule in Den Haag (De Haagse Hogeschool). Dort haben wir zu viert ein Dashboard für Studierende und Lehrende entwickelt. Noten, Aufgaben und Rückmeldungen waren auf mehrere Plattformen verteilt. So war es schwer, den Lernfortschritt nachzuvollziehen.',
+          'During my European Project Semester at The Hague University of Applied Sciences, I worked in an interdisciplinary team of four. We continued work on a feedback dashboard that another student team had started in an earlier semester.',
+          'Während meines European Project Semesters an der Hochschule in Den Haag (De Haagse Hogeschool) war ich Teil eines vierköpfigen interdisziplinären Teams. Gemeinsam arbeiteten wir an einem Feedback-Dashboard weiter, das ein anderes Studierendenteam in einem früheren Semester begonnen hatte.',
         )}</p>
         <p>{t(
-          'We wanted feedback to arrive while students could still use it. In this example, follow three weeks of feedback on a campus map and see what changed after each conversation.',
-          'Uns war wichtig, dass Studierende Feedback noch während des Projekts umsetzen können. Am Beispiel eines Campusplans kannst du über drei Wochen verfolgen, was sich nach jedem Gespräch ändert.',
+          'We used design thinking to explore how students and teachers could track progress together and share feedback in time for the next draft. The campus map example shows how that could work over three weeks.',
+          'Mit Design Thinking sind wir der Frage nachgegangen, wie Studierende und Lehrende den Lernfortschritt gemeinsam verfolgen und Feedback rechtzeitig vor dem nächsten Entwurf austauschen können. Das Beispiel mit dem Campusplan zeigt, wie das über drei Wochen aussehen könnte.',
         )}</p>
       </article>
       <figure class="feedback">
