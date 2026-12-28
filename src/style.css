@@ -130,6 +130,21 @@ sup { font: 500 .32em var(--mono); vertical-align: top; letter-spacing: -.04em; 
 .figure { overflow: hidden; position: relative; border-radius: 13px }
 .figure > svg { width: 100%; height: auto }
 .figure-toggle { position: absolute; bottom: 14px; right: 14px; background: var(--ink); color: var(--paper); font-weight: 500; font-size: 13px; padding: 9px 16px; border-radius: 100px; transition: transform .2s }
+.exchange { align-items: center }
+.exchange h2 { font-size: clamp(32px, 2.8vw, 52px); text-wrap: balance }
+.feedback { margin: 0; padding: clamp(18px, 2.4vw, 42px); border: 1px solid var(--rule); border-radius: 14px; background: var(--subtle) }
+.feedback figcaption { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px; font-size: 20px; font-weight: 560; letter-spacing: -.035em }
+.feedback .mono { font-size: 11px; color: var(--muted) }
+.weeks { display: flex; gap: 8px; margin-block: 20px }
+.weeks button { flex: 1; padding-block: 10px; font-size: 14px; font-weight: 520; border-radius: 8px; background: var(--paper); border: 1px solid var(--rule) }
+.weeks button:hover { border-color: var(--accent) }
+.weeks button[aria-pressed=true] { background: var(--ink); color: var(--paper); border-color: var(--ink) }
+.feedback dl { margin: 0 }
+.feedback dt { display: flex; align-items: center; gap: 8px }
+.feedback dt::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--orange) }
+.feedback dt:first-child::before { background: var(--muted) }
+.feedback dd { margin: 5px 0 0 16px; min-height: 3em; text-wrap: pretty; letter-spacing: -.016em }
+.feedback dd + dt { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--rule) }
 .profile { align-items: center }
 .profile img { width: min(100%, 400px); height: auto; border-radius: 16px; filter: grayscale(1) }
 .profile h2 { margin-bottom: 23px }

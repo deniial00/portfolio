@@ -7,6 +7,7 @@ import './style.css'
 import Terrain from './Terrain'
 import PlanStudy from './PlanStudy'
 import ParcelStudy from './ParcelStudy'
+import ExchangeStudy from './ExchangeStudy'
 import { github, linkedin, getProjects } from './work'
 import { dark, language, t, usePreferences } from './preferences'
 
@@ -187,6 +188,8 @@ function Portfolio() {
           </article>
         </div>
       </section>
+
+      <ExchangeStudy/>
 
       <section class="wrap section profile" id="about">
         <img src="/thats-me.webp" width="400" height="400" alt="Daniel Hofbauer" loading="lazy"/>

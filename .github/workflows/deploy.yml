@@ -1,0 +1,38 @@
+name: Deploy portfolio
+
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: portfolio-hcloud
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    environment:
+      name: production
+      url: https://hofbauer.cloud/
+    timeout-minutes: 15
+    steps:
+      - name: Deploy the current main commit
+        shell: bash
+        env:
+          DEPLOY_KEY: ${{ secrets.HCLOUD_DEPLOY_KEY }}
+          KNOWN_HOST: ${{ vars.HCLOUD_KNOWN_HOST }}
+          DEPLOY_HOST: ${{ vars.HCLOUD_HOST }}
+        run: |
+          set -euo pipefail
+          umask 077
+          key=$(mktemp)
+          trap 'rm -f "$key" "$key.hosts"' EXIT
+          printf '%s\n' "$DEPLOY_KEY" > "$key"
+          unset DEPLOY_KEY
+          printf '%s\n' "$KNOWN_HOST" > "$key.hosts"
+          printf '%s\n' "$GITHUB_SHA" | ssh -T -i "$key" -o BatchMode=yes -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$key.hosts" -o ConnectTimeout=20 \
+            "portfolio-deploy@$DEPLOY_HOST"
+          curl --fail --silent --show-error --retry 3 --max-time 15 https://hofbauer.cloud/ -o /dev/null
