@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="de">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -19,22 +19,23 @@
       }
       root.dataset.theme = theme
       root.style.colorScheme = theme
-      root.lang = lang || (navigator.language.startsWith('de') ? 'de' : 'en')
+      if (lang === 'de' || lang === 'en') root.lang = lang
     </script>
-    <title>Daniel Hofbauer — GIS &amp; Agentic Engineering</title>
-    <meta name="description" content="Daniel Hofbauer, geospatial engineer at Austrian Power Grid AG and OpenGeos maintainer in Vienna. Explore GeoLibre, RustGIS, Betongold Austria and research on AI for engineering." />
+    <title>Daniel Hofbauer — Geoinformatik &amp; Agentic Engineering</title>
+    <meta name="description" content="Daniel Hofbauer, Geoinformatiker bei der Austrian Power Grid AG und OpenGeos-Maintainer in Wien. Projekte mit GeoLibre, RustGIS und Betongold Austria sowie Forschung zu KI im Ingenieurwesen." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://hofbauer.cloud/" />
-    <meta property="og:title" content="Daniel Hofbauer — GIS &amp; Agentic Engineering" />
-    <meta property="og:description" content="Explore my work on GeoLibre, RustGIS and Betongold Austria on an interactive map of the Alps." />
+    <meta property="og:locale" content="de_AT" />
+    <meta property="og:title" content="Daniel Hofbauer — Geoinformatik &amp; Agentic Engineering" />
+    <meta property="og:description" content="Entdecke meine Arbeit an GeoLibre, RustGIS und Betongold Austria auf einer interaktiven Alpenkarte." />
     <meta property="og:image" content="https://hofbauer.cloud/social.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Daniel Hofbauer — GIS &amp; Agentic Engineering. An orange trail connects three waypoints on a relief map of the Großglockner." />
+    <meta property="og:image:alt" content="Daniel Hofbauer — GIS &amp; Agentic Engineering. Ein orangefarbener Weg verbindet drei Punkte auf einer Reliefkarte des Großglockners." />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="https://hofbauer.cloud/social.jpg" />
-    <meta name="twitter:image:alt" content="Daniel Hofbauer — GIS &amp; Agentic Engineering. An orange trail connects three waypoints on a relief map of the Großglockner." />
+    <meta name="twitter:image:alt" content="Daniel Hofbauer — GIS &amp; Agentic Engineering. Ein orangefarbener Weg verbindet drei Punkte auf einer Reliefkarte des Großglockners." />
     <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
     <link rel="icon" href="/icon.png" type="image/png" sizes="512x512" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
