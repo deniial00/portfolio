@@ -15,7 +15,9 @@ yarn dev
 
 ## Deployment
 
-A push to `main` deploys to [hofbauer.cloud](https://hofbauer.cloud/). The GitHub `production` environment is restricted to that branch. It supplies `HCLOUD_HOST`, the pinned `HCLOUD_KNOWN_HOST` entry and a dedicated `HCLOUD_DEPLOY_KEY` secret. The key can only submit a commit ID to the server.
+A push to `main` deploys to [hofbauer.cloud](https://hofbauer.cloud/). The GitHub `production` environment is restricted to that branch. The runner joins Tailscale for the job using GitHub OIDC and the `TS_OAUTH_CLIENT_ID` and `TS_AUDIENCE` environment variables. Limit `tag:portfolio-deploy` to TCP port 22 on the deployment host.
+
+Set `HCLOUD_HOST` to the server's Tailscale address and pin its SSH host key for that address in `HCLOUD_KNOWN_HOST`. The dedicated `HCLOUD_DEPLOY_KEY` secret can only submit a commit ID to the server.
 
 The server runs a root-owned copy of `deploy/hcloud.sh` at `/usr/local/sbin/deploy-portfolio`. Update that copy separately after reviewing changes to the deployment command. It builds the current `main` revision, replaces only the portfolio service and restores the previous image if the upstream check fails.
 

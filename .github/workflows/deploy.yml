@@ -12,12 +12,21 @@ concurrency:
 
 jobs:
   deploy:
+    permissions:
+      id-token: write
     runs-on: ubuntu-24.04
     environment:
       name: production
       url: https://hofbauer.cloud/
     timeout-minutes: 15
     steps:
+      - name: Connect to the deployment host over Tailscale
+        uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
+        with:
+          oauth-client-id: ${{ vars.TS_OAUTH_CLIENT_ID }}
+          audience: ${{ vars.TS_AUDIENCE }}
+          tags: tag:portfolio-deploy
+          ping: ${{ vars.HCLOUD_HOST }}
       - name: Deploy the current main commit
         shell: bash
         env:
