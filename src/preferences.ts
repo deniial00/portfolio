@@ -14,7 +14,7 @@ function remember(key: string, value: string) {
 
 const requested = new URL(location.href).searchParams.get('lang')
 const initial = requested === 'de' || requested === 'en' ? requested : root.lang
-const [language, setLanguage] = createSignal<Language>(initial === 'de' ? 'de' : 'en')
+const [language, setLanguage] = createSignal<Language>(initial === 'en' ? 'en' : 'de')
 const [dark, setDark] = createSignal(root.dataset.theme === 'dark')
 export { language, dark }
 
